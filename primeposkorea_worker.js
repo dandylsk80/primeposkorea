@@ -95,8 +95,16 @@ function tkAi(ref, qs){
   }
   return "";
 }
+/* 유튜브 유입(2026-12-01) — 영상 설명란 링크의 ?from=youtube(또는 utm_source=youtube), 리퍼러가 youtube.com·youtu.be 이면 참.
+   유입 판정만 더한 것 — 비콘·기록·알림 코드는 그대로다. */
+function tkYt(ref, qs){
+  try{ var p = new URLSearchParams(String(qs || "")); var f = String(p.get("from") || p.get("utm_source") || "").toLowerCase(); if(f.indexOf("youtube") >= 0) return true; }catch(e){}
+  var h = ""; try{ h = new URL(ref).hostname.toLowerCase(); }catch(e){ return false; }
+  return h === "youtu.be" || h === "youtube.com" || h.slice(-12) === ".youtube.com";
+}
 function tkSource(ref, selfHost, qs){
   if(tkAi(ref, qs)) return "ai";
+  if(tkYt(ref, qs)) return "youtube";
   if(!ref) return "direct";
   var h = "";
   try{ h = new URL(ref).hostname.toLowerCase(); }catch(e){ return "etc"; }
