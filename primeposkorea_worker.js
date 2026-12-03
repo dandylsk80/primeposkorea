@@ -363,7 +363,7 @@ function htmlResp(b){ return new Response(b,{headers:{"cache-control":"public, m
 const HTML_CACHE_SEC = 21600;
 /* 캐시 키에 버전을 붙인다. 본문을 고친 뒤 이 값을 올리면 이전 엣지 캐시가
    즉시 무시된다 (캐시 비우기 API 권한이 없어도 배포만으로 무효화된다). */
-const HTML_CACHE_VER = "25";   /* 2026-11-24 유튜브 영상 블록 */
+const HTML_CACHE_VER = "26";   /* 2026-12-03 홈 메뉴·본문에 /wireless-terminal/ 링크 */
 /* /img/<p|a|b|og>/<파일> — 사진 자체 서빙(2026-10-16): jsDelivr 간헐 503 대비. 허용 목록 → Cache API(IMG_VER) → GitHub raw → jsDelivr 폴백 → 1년 immutable.
    p = primeposkorea image/ · a = 24payshop image/ · b = 365posmall image/ · og = primeposkorea og/ */
 const IMG_VER="1";
@@ -2434,7 +2434,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
 
 <header><div class="wrap nav">
   <a class="logo" href="/"><span class="lp">PRIME</span><span class="ls">pos</span></a>
-  <ul><li><a href="#why">서비스</a></li><li><a href="#how">신청 절차</a></li><li><a href="#region">지역별 설치</a></li><li><a href="#faq">자주 묻는 질문</a></li></ul>
+  <ul><li><a href="/wireless-terminal/">무선·토스단말기</a></li><li><a href="#why">서비스</a></li><li><a href="#how">신청 절차</a></li><li><a href="#region">지역별 설치</a></li><li><a href="#faq">자주 묻는 질문</a></li></ul>
   <a class="call" href="tel:${PHONE_RAW}">📞 전화 상담</a><span class="telt htel">📞 ${PHONE}</span>
 </div></header>
 
@@ -2460,7 +2460,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
       <div class="fit"><b>이럴 때</b> — 손님이 카운터로 와서 계산하는 가게</div></div>
     <div class="prod m"><h3>무선 단말기</h3><div class="sub">들고 다니면서 받는 이동형</div>
       <ul><li>LTE·와이파이, 선 없이 씀</li><li>테이블·배달·출장 현장에서 결제</li><li>한 번 충전에 하루 종일</li><li>영수증·현금영수증 바로 출력</li></ul>
-      <div class="fit"><b>이럴 때</b> — 자리에서 받거나 밖에서 받는 가게</div></div>
+      <div class="fit"><b>이럴 때</b> — 자리에서 받거나 밖에서 받는 가게 · <a href="/wireless-terminal/" style="color:var(--green);font-weight:700;text-decoration:underline">무선 기종·가격 보기</a></div></div>
   </div>
   <p class="lead">들고 다니며 결제하실 거라면 <a href="/wireless-terminal/" style="color:var(--green);font-weight:700;text-decoration:underline">무선·휴대용 카드단말기와 토스단말기 비교</a>를 먼저 보세요. 가격과 통신 방식, 개통 순서를 정리해 두었어요.</p>
 </div></section>
