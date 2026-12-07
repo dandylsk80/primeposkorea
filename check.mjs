@@ -27,7 +27,10 @@ const [, ll] = await get("/llms.txt"); b = bad(ll, MAIN_OK); t(!b.length, "llms.
 t(/^# 프라임포스코리아/.test(ll), "llms.txt 첫 줄 # 프라임포스코리아");
 const [, sm] = await get("/sitemap.xml"); const locs = [...sm.matchAll(/<loc>([^<]+)<\/loc><lastmod>([^<]+)/g)].map((m) => [m[1].replace("https://primeposkorea.com", ""), m[2]]);
 const src = fs.readFileSync(file, "utf8"), up = (src.match(/updated: "(\d{4}-\d{2}-\d{2})", homeUpdated: "(\d{4}-\d{2}-\d{2})"/) || []);
-for (const [p, d] of [["/wireless-terminal/", up[1]], ["/", up[2]]]) { const x = locs.find((l) => l[0] === p); t(!!x && x[1] === d, p + " lastmod = 실제 수정일", x ? x[1] + " / " + d : "없음"); }
+/* 영상 공개일이 지나면 대표 페이지 lastmod 는 그 날(KST)로 오른다(ytLastmod, 프라임 4곳 check.mjs 의 ytWant 와 같은 계산) */
+function ytWant(pth, base) { let w = base; try { const V = JSON.parse((src.match(/const YT_V = (\{[^\n]*\});\n/) || [])[1] || "{}"), PG = JSON.parse((src.match(/const YT_PAGES = (\{[^\n]*\});\n/) || [])[1] || "{}");
+  for (const id of PG[pth] || []) { const v = V[id]; if (v && Date.parse(v.at) <= Date.now()) { const k = new Date(Date.parse(v.at) + 9 * 3600000).toISOString().slice(0, 10); if (w && k > w) w = k; } } } catch (e) {} return w; }
+for (const [p, d] of [["/wireless-terminal/", ytWant("/wireless-terminal/", up[1])], ["/", up[2]]]) { const x = locs.find((l) => l[0] === p); t(!!x && x[1] === d, p + " lastmod = 실제 수정일", x ? x[1] + " / " + d : "없음"); }
 const sample = [...new Set(["/", "/list", "/region", "/sitemap-regions", ...locs.map((l) => l[0]).filter((p, i) => p.startsWith("/region") && i % 40 === 0)])];
 const other = [];
 for (const p of sample) { const [, h] = await get(p); for (const x of bad(h, OTHER_OK)) other.push(p + " «" + x + "»"); }
