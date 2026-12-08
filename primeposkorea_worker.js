@@ -203,6 +203,20 @@ function skipViewCf(request, ip){
   if (cc && cc !== "KR") return true;             /* 국내가 아니면 방문 집계 제외 */
   return false;
 }
+/* 전화·문자 자동 클릭 판정(2026-12-08) — ''(사람) · ua(봇·빈 UA) · cloud(클라우드 IP) · dc(데이터센터 ASN/조직) · cc:XX(한국 밖).
+   자동이면 events.bot 에 이유를 적어 기록만 하고 텔레그램은 보내지 않는다. request.cf 가 없으면(로컬) 사람으로 본다 */
+function tkBotOf(request, ua, ip){
+  if (!ua || BOT_UA_RE.test(ua) || TG_BOT_RE.test(ua)) return "ua";
+  if (isCloudIp(ip)) return "cloud";
+  const cf = request && request.cf;
+  if (!cf) return "";
+  const org = String(cf.asOrganization || "");
+  if (org && DC_ORG_RE.test(org)) return "dc";
+  const asn = Number(cf.asn || 0);
+  if (asn && DC_ASNS.indexOf(asn) >= 0) return "dc";
+  const cc = String(cf.country || "");
+  return cc && cc !== "KR" ? "cc:" + cc.slice(0, 4) : "";
+}
 function tkMeta(ua, ref, selfHost, qs){
   return [ (ua||"").slice(0,250), tkDevice(ua), tkSource(ref, selfHost, qs), tkKeyword(ref, qs) ];
 }
@@ -334,7 +348,7 @@ async function tgNotify(env, type, page, ref, ua, btn,qs) {
         const __r = await fetch('https://api.telegram.org/bot' + TG_TOKEN + '/sendMessage', {
           method: 'POST', headers: { 'Content-Type': 'application/json' }, body: __body
         });
-        if (__r && __r.ok) return;
+        if (__r && __r.ok) { console.log('tgNotify ok type=' + type); return; }
         __st = __r ? __r.status : 0;
       } catch (e) { __st = -1; }
       console.log('tgNotify 실패 type=' + type + ' status=' + __st + ' try=' + (__i + 1));
@@ -2964,8 +2978,8 @@ export default {
     if (await tkDup(env, SITE_KEY, b.type, (b.page || '').slice(0, 300), request.headers.get('CF-Connecting-IP') || '')) {
       return new Response(JSON.stringify({ ok: true, dup: 1 }), { headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' } });
     }
-const __ua=request.headers.get("User-Agent")||"";if(!TG_BOT_RE.test(__ua)&&TG_LABEL[b.type]){const __tg=tgNotify(env, b.type,(b.page||"/").slice(0,300),b.ref||"",__ua, String(b.b || "").slice(0, 40), b.q||"");if(ctx&&ctx.waitUntil)ctx.waitUntil(__tg);else await __tg;}const ip=request.headers.get("CF-Connecting-IP")||"";const ts=new Date().toISOString();if(env&&env.DB&&!(b.type==="view"&&BOT_UA_RE.test(request.headers.get("User-Agent")||"")||(b.type==="view"&&skipViewCf(request, request.headers.get("CF-Connecting-IP")||"")))&&(b.type==="tel"||b.type==="sms"||b.type==="contact"||b.type==="view")){const __ev=env.DB.prepare('INSERT INTO events (site,type,page,ref,ip,ts,ua,device,source,keyword) VALUES (?,?,?,?,?,?,?,?,?,?)')
-            .bind(SITE_KEY, b.type, (b.page||'').slice(0,300), (b.ref||'').slice(0,120), ip, ts, ...tkMeta(request.headers.get('User-Agent')||'', b.ref||'', SITE_HOST, b.q||"")).run().catch(function(e){ console.log('[track] D1 insert fail', e&&e.message); }); if(ctx&&ctx.waitUntil) ctx.waitUntil(__ev); else await __ev;}}catch(e){ console.log('[track] fail', e&&e.message); } })(); if(ctx&&ctx.waitUntil) ctx.waitUntil(__task); else await __task; }catch(e){}return new Response(JSON.stringify({ok:true}),{headers:{"Content-Type":"application/json","Access-Control-Allow-Origin":"*"}});}
+const __ua=request.headers.get("User-Agent")||"";const __bot=(b.type==="tel"||b.type==="sms")?tkBotOf(request,__ua,request.headers.get("CF-Connecting-IP")||""):"";if(__bot)console.log("track bot("+__bot+") "+b.type+" "+(b.page||"/").slice(0,80));if(!__bot&&!TG_BOT_RE.test(__ua)&&TG_LABEL[b.type]){const __tg=tgNotify(env, b.type,(b.page||"/").slice(0,300),b.ref||"",__ua, String(b.b || "").slice(0, 40), b.q||"");if(ctx&&ctx.waitUntil)ctx.waitUntil(__tg);else await __tg;}const ip=request.headers.get("CF-Connecting-IP")||"";const ts=new Date().toISOString();if(env&&env.DB&&!(b.type==="view"&&BOT_UA_RE.test(request.headers.get("User-Agent")||"")||(b.type==="view"&&skipViewCf(request, request.headers.get("CF-Connecting-IP")||"")))&&(b.type==="tel"||b.type==="sms"||b.type==="contact"||b.type==="view")){const __ev=env.DB.prepare('INSERT INTO events (site,type,page,ref,ip,ts,ua,device,source,keyword,bot) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
+            .bind(SITE_KEY, b.type, (b.page||'').slice(0,300), (b.ref||'').slice(0,120), ip, ts, ...tkMeta(request.headers.get('User-Agent')||'', b.ref||'', SITE_HOST, b.q||""), __bot).run().catch(function(e){ console.log('[track] D1 insert fail', e&&e.message); }); if(ctx&&ctx.waitUntil) ctx.waitUntil(__ev); else await __ev;}}catch(e){ console.log('[track] fail', e&&e.message); } })(); if(ctx&&ctx.waitUntil) ctx.waitUntil(__task); else await __task; }catch(e){}return new Response(JSON.stringify({ok:true}),{headers:{"Content-Type":"application/json","Access-Control-Allow-Origin":"*"}});}
     if(path==="/api/track"&&request.method==="OPTIONS")return new Response(null,{headers:{"Access-Control-Allow-Origin":"*","Access-Control-Allow-Methods":"POST,OPTIONS","Access-Control-Allow-Headers":"Content-Type"}});
     /* 정적 HTML 경로만 엣지 캐시를 조회한다 (/api/track 등은 제외) */
     /* 동 상세(/region/시도/구/동)는 URL 이 수천 개라 캐시가 거의 재사용되지 않아 조회·저장을 건너뛴다 (2026-10-07) */
