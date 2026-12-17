@@ -407,7 +407,7 @@ function htmlResp(b){ return new Response(b,{headers:{"cache-control":"public, m
 const HTML_CACHE_SEC = 21600;
 /* 캐시 키에 버전을 붙인다. 본문을 고친 뒤 이 값을 올리면 이전 엣지 캐시가
    즉시 무시된다 (캐시 비우기 API 권한이 없어도 배포만으로 무효화된다). */
-const HTML_CACHE_VER = "27";   /* 2026-12-17 [102] 유튜브 74 배정(공개 전 숨김) */
+const HTML_CACHE_VER = "28";   /* 2026-12-17 [119]·[118] 글 표 머리 진한 글씨·글 페이지 작은 글씨 14px (이전 27: [102] 유튜브 74 배정) */
 /* /img/<p|a|b|og>/<파일> — 사진 자체 서빙(2026-10-16): jsDelivr 간헐 503 대비. 허용 목록 → Cache API(IMG_VER) → GitHub raw → jsDelivr 폴백 → 1년 immutable.
    p = primeposkorea image/ · a = 24payshop image/ · b = 365posmall image/ · og = primeposkorea og/ */
 const IMG_VER="1";
@@ -1946,7 +1946,7 @@ a{color:inherit;text-decoration:none}
 header{position:sticky;top:0;z-index:20;background:rgba(245,246,242,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .nav{height:64px;display:flex;align-items:center;justify-content:space-between;max-width:1080px;margin:0 auto;padding:0 20px}
 .nav .call{background:var(--green);color:#fff;padding:9px 16px;border-radius:999px;font-weight:700;font-size:14px}
-.crumb{font-size:13px;color:var(--mute);padding:20px 0 0}
+.crumb{font-size:14px;color:var(--mute);padding:20px 0 0}
 .crumb a:hover{color:var(--green)}
 .crumb span{margin:0 6px}
 .top{padding:16px 0 28px;border-bottom:1px solid var(--line)}
@@ -1990,7 +1990,7 @@ details p{padding:0 16px 14px;color:var(--mute);font-size:14px;margin:0}
 .near{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .near a{background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:14px}
 .near a:hover{background:var(--green);color:#fff;border-color:var(--green)}
-footer{padding:24px 0;font-size:13px;color:var(--mute);border-top:1px solid var(--line)}
+footer{padding:24px 0;font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
 .fl{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:10px;z-index:30}
 /* 모바일: 하단 우측은 브라우저 툴바·홈 인디케이터·스크롤 동선과 겹쳐 오터치가 난다 → 화면 세로 중앙 우측으로 */
 @media(max-width:768px){.fl{top:50%;bottom:auto;transform:translateY(-50%);gap:12px}}
@@ -2839,14 +2839,16 @@ function postCards(posts) {
     '<a href="/post/' + postEsc(p.slug) + '/" style="display:block;background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:20px 22px;margin-bottom:12px">'
     + '<div style="font-size:17px;font-weight:800;line-height:1.4">' + postEsc(p.title) + '</div>'
     + '<p style="font-size:14px;color:#555;line-height:1.7;margin:8px 0 0">' + postEsc(p.summary || "") + '</p>'
-    + '<div style="font-size:12px;color:#999;margin-top:8px">' + postEsc(postDate(p)) + '</div></a>').join("");
+    + '<div style="font-size:14px;color:#6b7280;margin-top:8px">' + postEsc(postDate(p)) + '</div></a>').join("");
 }
 function postArticle(p) {
-  return '<div style="font-size:12px;color:#999;margin-bottom:18px">' + postEsc(postDate(p)) + ' · ' + SITE_NAME + '</div>'
+  return '<div style="font-size:14px;color:#6b7280;margin-bottom:18px">' + postEsc(postDate(p)) + ' · ' + SITE_NAME + '</div>'
     + '<div class="post-body" style="font-size:15px;line-height:1.85;color:#333">' + p.body_html + '</div>'
     + '<style>.post-body h2{font-size:19px;font-weight:800;line-height:1.4;margin:32px 0 12px;color:#111}'
     + '.post-body h3{font-size:16px;font-weight:700;margin:22px 0 8px;color:#111}'
-    + '.post-body p{margin:0 0 14px}</style>';
+    + '.post-body p{margin:0 0 14px}'
+    + '.post-body thead th{background:#f6f7f9;color:#111}'   /* [119] 표 머리 글씨를 다른 프라임 4곳과 같은 진한 글씨로 */
+    + '.post-body caption,.post-body [style*="font-size:11px"],.post-body [style*="font-size:12px"],.post-body [style*="font-size:12.5px"],.post-body [style*="font-size:13px"],.post-body [style*="font-size:13.5px"]{font-size:14px!important}</style>';   /* [118] 글 속 작은 글씨 14px */
 }
 
 /* 사이트맵·RSS 조각 — lastmod·pubDate 는 실제 발행일을 쓴다
@@ -2964,7 +2966,7 @@ const YT_CSS='<style>.ytv-wrap{margin:22px 0;display:grid;gap:14px}.ytv-box{min-
  +'.ytv img,.ytv iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover;display:block}'
  +'.ytv-play{position:absolute;left:50%;top:50%;width:68px;height:48px;margin:-24px 0 0 -34px;border-radius:12px;background:rgba(220,0,0,.88)}'
  +'.ytv-play:after{content:"";position:absolute;left:27px;top:14px;border-style:solid;border-width:10px 0 10px 17px;border-color:transparent transparent transparent #fff}'
- +'.ytv:hover .ytv-play,.ytv:focus-visible .ytv-play{background:#e00}.ytv-t{font-size:14px;line-height:1.5;margin:8px 0 0;color:#444;overflow-wrap:anywhere}.ytv-k{font-size:13px;font-weight:700;color:#666;margin:0}</style>';
+ +'.ytv:hover .ytv-play,.ytv:focus-visible .ytv-play{background:#e00}.ytv-t{font-size:14px;line-height:1.5;margin:8px 0 0;color:#444;overflow-wrap:anywhere}.ytv-k{font-size:14px;font-weight:700;color:#666;margin:0}</style>';
 const YT_JS='<script>document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".ytv[data-yt]");if(!b)return;e.preventDefault();var f=document.createElement("iframe");f.src="https://www.youtube-nocookie.com/embed/"+b.getAttribute("data-yt")+"?autoplay=1&rel=0&playsinline=1";f.title=b.getAttribute("aria-label")||"video";f.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";f.allowFullscreen=true;b.innerHTML="";b.appendChild(f);b.removeAttribute("data-yt");b.style.cursor="default";});</script>';
 function ytBlock(p){
   const L=ytList(p); if(!L.length) return "";
